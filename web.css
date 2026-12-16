@@ -1,0 +1,53 @@
+.web-offline h2{font-size:1.04rem;margin:0;color:var(--gold-bright)}
+.web-offline p{color:var(--muted);font-size:.82rem;margin:.4rem 0}
+.web-offline p:empty{display:none}
+.web-offline button{white-space:normal;text-align:start}
+#web-select-text{width:100%;padding:.65rem;border-radius:.55rem;background:var(--surface);color:var(--text);border:1px solid var(--border);font:1.25rem/1.9 TadabburNaskhProof,serif;resize:vertical}
+@media(min-width:820px){
+ main{max-width:60rem;padding-inline:2.25rem}
+ main>nav{width:min(calc(100% - 2.5rem),55.5rem);margin-inline:auto;border:1px solid var(--border);border-bottom:0;border-radius:.9rem .9rem 0 0;box-shadow:0 -8px 30px #0002}
+ main>nav a{min-height:52px}
+ #tab-mushaf{max-width:48rem;margin-inline:auto}
+ #tab-settings{max-width:44rem;margin-inline:auto}
+ #tab-today .today-hero{padding-inline:1.4rem}
+ #tab-more .today-card{margin-block:.65rem}
+}
+.kh-screen{max-width:44rem;margin:auto}.kh-screen h1{font-size:clamp(1.65rem,5vw,2.2rem)}
+.kh-header{background:linear-gradient(150deg,var(--surface-2),var(--surface) 65%);padding:.95rem 1rem;border-radius:.9rem;border:1px solid var(--border);margin-block-end:.8rem}
+.kh-section{margin-block:.65rem;padding:.85rem 1rem}.kh-section h2{font-size:1.1rem;margin:0 0 .4rem}.kh-section p,.kh-section label,.kh-summary{font-size:.87rem}
+.kh-section form{display:grid;gap:.68rem;margin-top:.55rem}.kh-section input,.kh-section select{min-height:44px;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:.5rem;font:inherit;width:100%;text-align:start;padding:.4rem .55rem;display:block;color-scheme:dark light}
+.kh-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.kh-two label{min-width:0}.kh-section progress{display:block;width:100%;margin:.6rem 0}
+.kh-actions{display:flex;flex-wrap:wrap;gap:.42rem;margin:.65rem 0 .1rem}.kh-link{display:inline-flex;align-items:center;min-height:42px;font-size:.82rem;margin-top:.15rem;text-underline-offset:.22em;color:var(--gold-bright)}
+#kh-reader{display:flex;flex-wrap:wrap;align-items:center;gap:.45rem;margin:.6rem .16rem 0}.qr-focus #kh-reader{display:none}
+.kh-counter{font-size:clamp(1.55rem,6vw,2.1rem);font-weight:750;margin:0;line-height:1.45;color:var(--gold-bright);font-variant-numeric:tabular-nums}
+.kh-section li{margin:.45rem 0;color:var(--muted)}.kh-warning{color:var(--gold-bright)}
+
+.kh-section input[type=date]{color-scheme:dark}:root[data-theme=light] .kh-section input[type=date]{color-scheme:light}
+.kh-section [role=status]:empty{display:none}
+.ts-screen .kh-header p{margin-bottom:0}
+.ts-counter{display:grid;place-items:center;justify-items:center;gap:.55rem}.ts-counter p{margin:0}
+.ts-ring{--p:0%;display:grid;place-items:center;inline-size:min(13rem,80vw);aspect-ratio:1;border-radius:50%;padding:.36rem;background:conic-gradient(var(--gold) var(--p),var(--border) 0);text-align:center}
+.ts-ring>div{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:50%;width:100%;height:100%;background:var(--surface);padding:.65rem;min-width:0}
+.ts-ring strong{font-size:clamp(2rem,9vw,3rem);color:var(--gold-bright);line-height:1.4;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.ts-ring small{font-size:.8rem}
+.ts-ring[data-style=compact]{aspect-ratio:auto;min-height:5.25rem;border-radius:.7rem;padding:.13rem}.ts-ring[data-style=compact]>div{border-radius:.6rem}.ts-ring[data-style=compact] strong{font-size:1.8rem}
+#ts-tap{min-width:min(15rem,100%);justify-content:center;min-height:3.15rem;touch-action:manipulation}.ts-counter [role=status]{min-height:1.35rem;color:var(--gold-bright)}
+.ts-screen details summary{cursor:pointer;color:var(--gold-bright);min-height:2.25rem}.ts-screen .kh-section form{margin-top:0}.ts-controls{display:grid;gap:.5rem}
+.fv-block h2{font-size:1.05rem;margin:.8rem 0 .4rem}.fv-block{margin-bottom:.8rem}
+.dua-card{padding:.9rem 1rem;min-width:0}.dua-card h2{font-size:1.05rem;margin:0;color:var(--gold-bright)}
+.dua-card blockquote{margin:.55rem 0;font-family:AzkarNaskh,serif;font-size:clamp(1.28rem,4.9vw,1.72rem);line-height:1.95;color:var(--text)}.dua-card blockquote p{margin:.22rem 0}.dua-card .kh-summary{margin-top:.38rem;color:var(--muted)}.dua-card [role=status]:empty{display:none}.dua-card .kh-actions button[aria-pressed=true]{border-color:var(--gold);color:var(--gold-bright)}
+#dua-filters button[aria-pressed=true]{background:var(--gold);color:#1a1400;border-color:transparent;font-weight:700}
+#prayer-home h3{margin:.04rem 0 .3rem}
+.pr-next{font-size:1.08rem;font-weight:700;color:var(--gold-bright)}.pr-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.92rem}.pr-table td,.pr-table th{padding:.45rem .33rem;text-align:start;border-bottom:1px solid var(--border)}.pr-table th{font-weight:600}.pr-table td:last-child{text-align:end}.pr-table tr[data-next=true]{color:var(--gold-bright);background:var(--surface-2)}
+.pr-controls{display:grid;gap:.55rem}.pr-controls input,.pr-controls select{min-height:44px;width:100%;max-width:100%;background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:.5rem;font:inherit;padding:.35rem;display:block}
+.pr-controls p:empty,.pr-compass p:empty{display:none}.pr-compass{display:grid;justify-items:center;gap:.55rem;text-align:center}.pr-compass svg{width:min(13rem,68vw);height:auto;color:var(--gold-bright);overflow:visible}.pr-compass circle{fill:var(--surface-2);stroke:var(--border);stroke-width:1.8}.pr-compass text{fill:var(--text);font:bold 10px system-ui}.pr-compass path{fill:currentColor}.pr-compass .pr-north{color:var(--muted)}
+#hijri-date{display:block;font-size:.68rem;margin-top:.16rem;color:var(--muted);text-align:end}
+#harvest-home h3{margin:.04rem 0 .3rem}
+.harvest-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}.harvest-cards article{background:var(--surface-2);min-width:0;padding:.6rem .7rem;border:1px solid var(--border);border-radius:.65rem}.harvest-cards h3{font-size:.8rem;margin:0}.harvest-cards strong{display:block;font-size:1.37rem;color:var(--gold-bright);font-variant-numeric:tabular-nums}
+.harvest-window{display:flex;gap:.35rem;align-items:center;margin-bottom:.55rem}.harvest-window button[aria-pressed=true]{background:var(--gold);color:#1a1400;border-color:transparent}
+.harvest-history{list-style:none;padding:0;margin:.4rem 0;display:grid;gap:.32rem}.harvest-history li{display:grid;grid-template-columns:minmax(4rem,1fr) minmax(5rem,2fr);gap:.4rem;margin:0;align-items:center;border-bottom:1px solid var(--border);padding:.35rem .05rem}.harvest-history p{margin:0;text-align:end}.harvest-history progress{grid-column:1 / -1;margin:0;height:.35rem;accent-color:var(--gold)}
+.reminder-list{display:grid;gap:.55rem}.reminder-row{border:1px solid var(--border);background:var(--surface-2);padding:.55rem .65rem;border-radius:.6rem}.reminder-row summary{cursor:pointer;min-height:39px;color:var(--gold-bright)}.reminder-row label{font-size:.83rem}.reminder-row label:not(.rem-day){display:block;margin-top:.38rem}.reminder-row input[type=text],.reminder-row input[type=time]{width:100%;color:var(--text);text-align:start}.reminder-row input[type=time]{color-scheme:dark}:root[data-theme=light] .reminder-row input[type=time]{color-scheme:light}
+.reminder-row input[type=checkbox]{min-height:auto;width:auto;accent-color:var(--gold)}.rem-day{display:inline-flex;align-items:center;min-height:38px;gap:.25rem;margin-inline-end:.4rem}.reminder-row[open] summary{border-bottom:1px solid var(--border)}
+#reminder-toast{z-index:20;position:fixed;inset-inline:1rem;bottom:calc(4.4rem + env(safe-area-inset-bottom));max-width:27rem;margin-inline:auto;display:flex;align-items:flex-start;gap:.55rem;justify-content:space-between;background:var(--surface);color:var(--text);border:1px solid var(--gold);border-radius:.7rem;padding:.65rem .75rem;box-shadow:0 6px 28px #0007;font-size:.88rem;overflow-wrap:anywhere}
+#reminder-toast-close{min-width:36px;min-height:36px;padding:.1rem .45rem}#reminder-toast-message strong{color:var(--gold-bright);display:block}#reminder-toast-message p{margin:.23rem 0}
+
+.website-intro{margin:.35rem 0 0;color:var(--muted);font-size:.82rem;max-width:44rem}

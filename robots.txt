@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tadabbur.indevs.in/sitemap.xml

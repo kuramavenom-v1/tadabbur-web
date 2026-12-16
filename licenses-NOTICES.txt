@@ -1,0 +1,40 @@
+Tadabbur - third-party source and license notices
+
+1) Quran text: Tanzil Project, Uthmani version 1.1 (Hafs an Asim), with
+   sequential tanwin, waqf marks, sajdah, rub and tatweel options.
+   License: Creative Commons Attribution 3.0. The verbatim text and its full
+   copyright/terms block are preserved inside tadabbur-tanzil-pack.js.
+   Source and terms: https://tanzil.net/ and https://tanzil.net/docs/text_license
+
+2) Page and surah metadata: Tanzil metadata 1.0, copyright (C) 2008-2009
+   Tanzil.info, CC-BY. https://tanzil.net/docs/quran_metadata
+
+3) Font: "Tadabbur Naskh Proof" is a renamed, modified distribution of the
+   Amiri Quran font (release 1.003), copyright 2010-2022 The Amiri Project
+   Authors, under the SIL Open Font License 1.1 (see OFL.txt beside this file).
+   Modification: one ccmp shaping lookup for Tanzil's explicitly encoded
+   sequential-tanwin sequences, and the derivative font name. No scripture
+   characters changed. https://aliftype.com/amiri/english.html
+
+4) Commentary: At-Tafsir Al-Muyassar, King Fahd Complex for the Printing
+   of the Holy Quran. QuranEnc, Arabic source package 1.0.1 (2026-11-09).
+   Source: https://quranenc.com/ar/browse/arabic_moyassar
+   Conditions: https://quranenc.com/ar/home#terms
+   The package preserves the publisher, source, version, commentary and
+   footnote fields. The site does not show advertisements with the text.
+
+5) Audio streams, cue data and source URLs: MP3Quran. The site streams
+   directly from the provider, and republishes no audio files.
+   Copyright policy: https://www.mp3quran.net/privacy-en.html
+
+6) Sunnah passages: individually cited excerpts of classical Arabic text;
+   the original collections and record-specific reference links appear by
+   each excerpt, with verification credit to https://sunnah.com/.
+   No translation, modern commentary, recordings or collection dump is
+   included. The general provision dua is labelled as unattributed.
+
+7) Prayer times and Qibla: Adhan JS 4.4.6, Batoul Apps, MIT (ADHAN-MIT.txt).
+   https://github.com/batoulapps/adhan-js/
+   City coordinates are sourced from GeoNames, as linked in the app.
+
+Third-party asset terms do not license the site's other code or assets.
