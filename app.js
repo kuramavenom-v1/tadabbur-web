@@ -105,7 +105,7 @@ function showMushafPage(){
 function move(n,pin=null){if(!good(n)||(!facsimile()&&!typeset()&&!globalThis.tadabburReader.hasSource()))return;current=n;pendingVerse=pin;by('number').value='';by('error').hidden=true;by('number').removeAttribute('aria-invalid');window.scrollTo(0,0);updatePage();showMushafPage();}
 function view(){
   const ids=['today','mushaf','adhkar','favorites','more','dhikr','settings','khatma','tasbih','duas','prayer','harvest'];
-  const route=location.hash.slice(1);let id=route.startsWith('settings/')?'settings':route==='more/sources/tafsir'?'more':route.startsWith('dhikr/')?'dhikr':route;
+  const route=location.hash.slice(1);let id=route.startsWith('settings/')?'settings':route==='more/sources/tafsir'?'more':route.startsWith('dhikr/')?'dhikr':route.startsWith('adhkar/')?'adhkar':route;
   if(!ids.includes(id))id='today';
   const tab=(id==='khatma'||id==='tasbih'||id==='duas'||id==='prayer'||id==='harvest')?'today':id==='settings'?'more':id==='dhikr'?(route.endsWith('/favorites')?'favorites':'adhkar'):id;
   const wasReader=document.body.dataset.view==='mushaf';
