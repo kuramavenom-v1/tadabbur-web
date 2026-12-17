@@ -19,10 +19,17 @@
  function row(x,k){const p=opt('azSave')===false?{values:personal}:progressDoc(),v=p.values[key(x,k)]||{};return {n:Number.isSafeInteger(v.n)&&v.n>=0?Math.min(v.n,target(x,k)??99999):0,done:v.done===true,doneOn:isDay(v.doneOn)?v.doneOn:isDay(p.date)?p.date:null, steps:x.steps?x.steps.map((part,i)=>Number.isSafeInteger(v.steps?.[i])?Math.max(0,Math.min(part.repeatCount,v.steps[i])):0):null};}
  const completed=(x,k)=>{const t=target(x,k),v=row(x,k);return t==null?v.done:v.n>=t;};
  const completedToday=(x,k)=>completed(x,k)&&row(x,k).doneOn===date();
- function setState(x,k,num,marked,steps=null){
-   const t=target(x,k),done=t==null?marked:num>=t, r={n:num,done,doneOn:date(),...(steps?{steps}:{})},id=key(x,k);
-   if(opt('azSave')===false)personal[id]=r;
-   else {const p=progressDoc(),values={};for(const [id,v] of Object.entries(p.values))if(v&&typeof v==='object')values[id]={...v,doneOn:isDay(v.doneOn)?v.doneOn:p.date};values[id]=r;write(store.progress,{date:date(),values});dispatchEvent(new CustomEvent('tadabbur:activity',{detail:{kind:'adhkar'}}));}
+ const has=(v,k)=>Object.prototype.hasOwnProperty.call(v,k);
+ const snapshot=(v,on)=>({n:v.n,done:v.done,doneOn:on,...(v.steps?{steps:[...v.steps]}:{})});
+ function setState(x,k,num,marked,steps=null,explicitReset=false){
+   const t=target(x,k),done=t==null?marked:num>=t, today=date(),r={n:num,done,doneOn:today,...(steps?{steps}:{})},id=key(x,k);
+   const temporary=opt('azSave')===false,p=temporary?{date:today,values:personal}:progressDoc(),old=p.values[id];
+   if(explicitReset||!old)r.beforeDay=null;
+   else {const from=isDay(old.doneOn)?old.doneOn:p.date;if(from!==today)r.beforeDay=snapshot(old,from);else if(has(old,'beforeDay'))r.beforeDay=old.beforeDay;else if(!isDay(old.doneOn))r.beforeDay=null;}
+   if(temporary)personal[id]=r;
+   else {const values={};for(const [id,v] of Object.entries(p.values))if(v&&typeof v==='object'){
+     values[id]={...v,doneOn:isDay(v.doneOn)?v.doneOn:p.date};if(!isDay(v.doneOn)&&p.date===today&&!has(v,'beforeDay'))values[id].beforeDay=null;
+   }values[id]=r;write(store.progress,{date:today,values});dispatchEvent(new CustomEvent('tadabbur:activity',{detail:{kind:'adhkar'}}));}
  }
  const which=x=>L.duaKeys.has(typeof x==='string'?x:x.id)?store.dua:store.fav;
  const favorites=k=>new Set(Array.isArray(read(k,[]))?read(k,[]):[]);
@@ -148,7 +155,7 @@
    const counter=e('article','az-panel az-counter azl-reading-counter'),dial=e('div','az-dial'),middle=e('div','az-dial-inner'),out=e('output'),status=e('p','az-status');
    const t=target(x,k);out.dir='rtl';out.setAttribute('aria-label','عدد مرات التكرار');status.setAttribute('role','status');middle.append(out,e('small',null,t==null?'عدّاد شخصي':'المنجَز من المطلوب'));dial.append(middle);
    const repeat=b('اضغط للتكرار',()=>{const v=row(x,k);if(v.n<(t??99999)){setState(x,k,v.n+1,v.done);feedback();update();}},'az-primary az-repeat');
-   const resetBar=e('div','az-reset-row'),confirm=e('div','az-tools'),reset=b('إعادة الضبط',()=>{confirm.hidden=false;accept.focus();},'az-reset'),accept=b('صفّر العدّاد',()=>{setState(x,k,0,false);confirm.hidden=true;update();repeat.focus();}),cancel=b('إلغاء',()=>{confirm.hidden=true;reset.focus();});
+   const resetBar=e('div','az-reset-row'),confirm=e('div','az-tools'),reset=b('إعادة الضبط',()=>{confirm.hidden=false;accept.focus();},'az-reset'),accept=b('صفّر العدّاد',()=>{setState(x,k,0,false,null,true);confirm.hidden=true;update();repeat.focus();}),cancel=b('إلغاء',()=>{confirm.hidden=true;reset.focus();});
    confirm.hidden=true;confirm.append(accept,cancel);const complete=t==null?b('',()=>{setState(x,k,row(x,k).n,!completed(x,k));update();}):null;
    if(complete)resetBar.append(complete);resetBar.append(reset,confirm);
    function update(){const v=row(x,k),done=completed(x,k);out.textContent=t==null?n(v.n):`${n(v.n)} من ${n(t)}`;dial.hidden=opt('azCount')===false;dial.style.setProperty('--pct',`${t?100*v.n/t:done?100:0}%`);repeat.disabled=v.n>=(t??99999);reset.disabled=v.n===0&&!done;status.textContent=done?'✓ تم إكمال الذكر.':'';if(complete){complete.textContent=done?'إلغاء علامة القراءة':'أنهيت قراءة الذكر';complete.setAttribute('aria-pressed',String(done));}}
@@ -163,7 +170,7 @@
    }else if(x.steps){
      counter.replaceChildren(e('h2',null,'العدّاد لكل خطوة'));const counters=[];x.steps.forEach((part,i)=>{const block=e('section','azl-counter-step'),output=e('output'),add=b(`كرّر الخطوة ${n(i+1)}`,()=>{const v=row(x,k).steps;v[i]=Math.min(v[i]+1,part.repeatCount);setState(x,k,0,v.every((a,j)=>a===x.steps[j].repeatCount),v);feedback();updateSteps();},'az-primary');block.append(e('strong',null,`الخطوة ${n(i+1)}`),output,add);counter.append(block);counters.push([output,add]);});
      function updateSteps(){const v=row(x,k).steps;counters.forEach(([o,add],i)=>{o.textContent=`${n(v[i])} من ${n(x.steps[i].repeatCount)}`;const gated=x.id.startsWith('illness-')&&i>0&&v.slice(0,i).some((a,j)=>a<x.steps[j].repeatCount)||x.id.startsWith('post-prayer-')&&i===x.steps.length-1&&v.slice(0,i).some((a,j)=>a<x.steps[j].repeatCount);add.disabled=v[i]>=x.steps[i].repeatCount||gated;if(gated)add.title='أكمل الخطوات السابقة أولًا';else add.removeAttribute('title');});status.textContent=v.every((a,j)=>a===x.steps[j].repeatCount)?'✓ تم إكمال الذكر.':'';reset.disabled=!v.some(Boolean);dial.hidden=true;}
-     accept.onclick=()=>{setState(x,k,0,false,x.steps.map(()=>0));confirm.hidden=true;updateSteps();reset.focus();};counter.append(status,resetBar);if(complete)complete.remove();refresh=updateSteps;updateSteps();
+     accept.onclick=()=>{setState(x,k,0,false,x.steps.map(()=>0),true);confirm.hidden=true;updateSteps();reset.focus();};counter.append(status,resetBar);if(complete)complete.remove();refresh=updateSteps;updateSteps();
    }else if(x.parts){repeat.textContent='أكملت قراءة السور الثلاث';middle.lastChild.textContent='المجموعات المقروءة';}
    node.append(toolbar);if(context.childElementCount)node.append(context);node.append(panel,counter,steps);
  }
@@ -176,9 +183,30 @@
    activeAudio?.pause();activeAudio=null;refresh=null;font();const id=document.body.dataset.view,route=location.hash.slice(1);
    if(id==='today')renderHome();else if(id==='adhkar'){const s=route.split('/')[1];if(s==='favorites')renderFavPage();else if(s)section(s);else libraryHome();}else if(id==='favorites')renderGlobalFav();else if(id==='dhikr')detail(route);
  }
- function resetProgress(){personal={};write(store.progress,{date:date(),values:{}});dispatchEvent(new CustomEvent('tadabbur:activity',{detail:{kind:'azReset'}}));render();}
+ function resetProgress(){
+   const today=date();let retained=0,changed=0;
+   function scoped(values,fallback){const next={...values};for(const [id,row] of Object.entries(values)){
+     if(!row||typeof row!=='object'||(isDay(row.doneOn)?row.doneOn:fallback)!==today)continue;
+     // An early 0.7.0 row with an explicit date but no snapshot may mix older progress with today. Preserve it rather than guessing.
+     if(isDay(row.doneOn)&&!has(row,'beforeDay')){retained++;continue;}
+     if(row.beforeDay)next[id]=row.beforeDay;else delete next[id];changed++;
+   }return next;}
+   const p=progressDoc(), values=scoped(p.values,p.date);if(changed)write(store.progress,{date:p.date,values});personal=scoped(personal,today);
+   if(changed)dispatchEvent(new CustomEvent('tadabbur:activity',{detail:{kind:'azReset'}}));render();return {changed,retained};
+ }
  function summary(){let done=0,all=0;for(const x of items)for(const k of L.categoryOf(x)){all++;if(completedToday(x,k))done++;}return {n:done,all};}
- function cleanProgress(x){if(!isDay(x?.date)||!x.values||typeof x.values!=='object'||Array.isArray(x.values))throw Error();const values={};for(const [id,r] of Object.entries(x.values)){const [k,key,...extra]=id.split(':');const item=L.byId.get(key);if(extra.length||!item||!L.validSlot(item,k)||!Number.isInteger(r?.n)||r.n<0||r.n>99999||typeof r.done!=='boolean'||(r.doneOn!==undefined&&!isDay(r.doneOn)))throw Error();if(r.steps!==undefined&&(!item.steps||!Array.isArray(r.steps)||r.steps.length!==item.steps.length||r.steps.some((v,i)=>!Number.isSafeInteger(v)||v<0||v>item.steps[i].repeatCount)||r.done!==r.steps.every((v,i)=>v===item.steps[i].repeatCount)))throw Error();values[id]={n:r.n,done:r.done,...(r.doneOn?{doneOn:r.doneOn}:{}),...(r.steps?{steps:r.steps}:{})};}return{date:x.date,values};}
+ function cleanProgress(x){
+   if(!isDay(x?.date)||!x.values||typeof x.values!=='object'||Array.isArray(x.values))throw Error();const values={};
+   function cleanRow(r,item){if(!Number.isInteger(r?.n)||r.n<0||r.n>99999||typeof r.done!=='boolean'||(r.doneOn!==undefined&&!isDay(r.doneOn)))throw Error();
+      if(r.steps!==undefined&&(!item.steps||!Array.isArray(r.steps)||r.steps.length!==item.steps.length||r.steps.some((v,i)=>!Number.isSafeInteger(v)||v<0||v>item.steps[i].repeatCount)||r.done!==r.steps.every((v,i)=>v===item.steps[i].repeatCount)))throw Error();
+      return {n:r.n,done:r.done,...(r.doneOn?{doneOn:r.doneOn}:{}),...(r.steps?{steps:r.steps}:{})};
+   }
+   for(const [id,r] of Object.entries(x.values)){
+     const [k,key,...extra]=id.split(':'),item=L.byId.get(key);if(extra.length||!item||!L.validSlot(item,k))throw Error();const v=cleanRow(r,item);
+     if(has(r,'beforeDay')){if(r.beforeDay===null)v.beforeDay=null;else {v.beforeDay=cleanRow(r.beforeDay,item);if(!isDay(v.beforeDay.doneOn)||v.beforeDay.doneOn===(v.doneOn||x.date))throw Error();}}
+     values[id]=v;
+   }return {date:x.date,values};
+ }
  function cleanResume(r){if(typeof r?.route!=='string'||!r.route.startsWith('dhikr/')||!routeData(r.route))throw Error();return {route:r.route};}
  globalThis.tadAzkarSettings=Object.freeze({favorite,toggleFavorite,size:()=>digitSize,setSize:sizeTo,resetProgress,summary,cleanProgress,cleanResume});
  addEventListener('tadabbur:view',render);addEventListener('tadabbur:settings',ev=>{if(ev.detail.key.startsWith('az')&&document.body.dataset.view!=='settings')render();});
