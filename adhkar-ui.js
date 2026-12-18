@@ -8,6 +8,7 @@
  const l=(label,href,cls='az-button')=>{const a=e('a',cls,label);a.href=href;return a;};
  const date=()=>dayData.format(new Date()), n=x=>nf.format(x), opt=k=>globalThis.tadPrefs?.get(k);
  const isDay=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+ let resetLabelId=0;
  let digitSize=read(store.font,29), personal={}, sessionLast=null, stateDay=date(), refresh=null, activeAudio=null, feedbackAudio=null;
  if(!Number.isInteger(digitSize)||digitSize<23||digitSize>41)digitSize=29;
  const preferred=()=>Number(new Intl.DateTimeFormat('en',{timeZone:'Africa/Cairo',hour:'numeric',hourCycle:'h23'}).format(new Date()))>=16?'evening':'morning';
@@ -166,30 +167,39 @@
    };return wrap;
  }
  function routineTapCounter(x,k,update){
-   const t=target(x,k),wrap=e('div','azl-tap-counter'),digits=e('span','azl-tap-number'),maximum=e('small','azl-tap-target'),label=e('strong'),hint=e('small');
+   const t=target(x,k),name=x.parts?'السور الثلاث':x.title,wrap=e('div','azl-tap-counter'),digits=e('span','azl-tap-number'),maximum=e('small','azl-tap-target'),label=e('strong'),hint=e('small');
    // The old card saved an unnumbered reading as {n:0,done:true}. Show its
    // equivalent first tap without changing stored progress until a real tap.
    const count=v=>t==null&&v.done?Math.max(1,v.n):v.n, limit=t??99999;
    const tap=b('',()=>{const v=dailyRow(x,k),num=count(v);if(num>=limit)return;
-     setState(x,k,num+1,t==null);feedback();update();},'azl-tap-button');
-   digits.dir='ltr';maximum.dir='ltr';tap.append(digits,maximum);wrap.append(tap,label,hint);
+     status.textContent='';setState(x,k,num+1,t==null);feedback();update();},'azl-tap-button');
+   const copy=e('div','azl-tap-copy'),status=e('p','azl-tap-reset-status'),dialog=e('dialog','azl-routine-confirm'),title=e('h2',null,'تصفير العدّاد؟'),controls=e('div','azl-routine-nav');
+   status.setAttribute('role','status');title.id=`azl-tap-reset-${++resetLabelId}`;dialog.setAttribute('aria-labelledby',title.id);
+   let resetDay;
+   const reset=b('تصفير العدّاد',()=>{resetDay=date();dialog.showModal();cancel.focus();},'azl-tap-reset');
+   reset.setAttribute('aria-label',`تصفير عدّاد ${name}`);
+   const cancel=b('إلغاء',()=>dialog.close(),'az-button');
+   const accept=b('صفّر عدّاد اليوم',()=>{
+     dialog.close();const sameDay=resetDay===date(),r=sameDay?resetProgress(k,false,key(x,k)):null;update();tap.focus();
+     status.textContent=!r?'اتغيّر اليوم، فلم يُصفَّر العدّاد.':r.retained?'لم يُصفَّر سجل قديم لا يمكن فصل تقدّم اليوم فيه عن الأيام السابقة.':r.changed?'اتصفّر عدّاد اليوم.':'';
+   },'az-button az-primary');
+   controls.append(cancel,accept);dialog.append(title,e('p',null,`سيُصفَّر عدّاد اليوم فقط: ${name} (${titleOf(k)}). لا يمسّ المفضّلة أو الأيام السابقة.`),controls);
+   digits.dir='ltr';maximum.dir='ltr';tap.append(digits,maximum);copy.append(label,hint,reset);wrap.append(tap,copy,status,dialog);
    wrap.update=()=>{const v=dailyRow(x,k),done=completedToday(x,k),num=count(v),visible=opt('azCount')!==false;
      tap.dataset.complete=String(done);tap.setAttribute('aria-disabled',String(num>=limit));
      tap.style.setProperty('--tap-pct',`${t==null||!visible?(done?100:0):num*100/t}%`);
      digits.textContent=visible?n(num):num>=limit?'✓':'+';maximum.hidden=!visible||t==null;maximum.textContent=t==null?'':`/ ${n(t)}`;
      label.textContent=num>=limit?'مكتمل ✓':done?'تم تسجيل القراءة ✓':x.parts?'اضغط بعد قراءة السور الثلاث':'اضغط للعدّ';
      hint.textContent=t==null?'عدّ شخصي، لا عدد ثابت في المصدر':x.parts?'كل ضغطة تسجّل جولة واحدة للسور الثلاث':done?'وصلت إلى العدد الوارد':'كل ضغطة تسجّل تكرارًا واحدًا';
-     const name=x.parts?'السور الثلاث':x.title, counts=visible?`، ${n(num)}${t==null?' في العدّاد الشخصي':` من ${n(t)}`}`:'';
+     reset.disabled=!v.n&&!v.done;
+     const counts=visible?`، ${n(num)}${t==null?' في العدّاد الشخصي':` من ${n(t)}`}`:'';
      tap.setAttribute('aria-label',`${num>=limit?'مكتمل':x.parts?'سجّل جولة':t==null?'سجّل القراءة':'سجّل تكرارًا'}: ${name}${counts}`);
    };return wrap;
  }
  function routineReaderCounter(x,k){
-   const counter=e('article','az-panel az-counter azl-reading-counter'),progress=routineProgress(x,k),resetBar=e('div','az-reset-row'),confirm=e('div','az-tools');
-   const taps=routineTapCounter(x,k,update),reset=b('إعادة الضبط',()=>{confirm.hidden=false;accept.focus();},'az-reset');
-   const accept=b('صفّر العدّاد',()=>{setState(x,k,0,false,null,true);confirm.hidden=true;update();taps.firstChild.focus();});
-   const cancel=b('إلغاء',()=>{confirm.hidden=true;reset.focus();});
-   confirm.hidden=true;confirm.append(accept,cancel);resetBar.append(reset,confirm);counter.append(taps,progress,resetBar);
-   function update(){const v=dailyRow(x,k);taps.update();progress.update();reset.disabled=v.n===0&&!v.done;}
+   const counter=e('article','az-panel az-counter azl-reading-counter'),progress=routineProgress(x,k),taps=routineTapCounter(x,k,update);
+   counter.append(taps,progress);
+   function update(){taps.update();progress.update();}
    refresh=update;update();return counter;
  }
  function routineCard(x,k,index,part,update){
@@ -293,15 +303,16 @@
    activeAudio?.pause();activeAudio=null;refresh=null;font();const id=document.body.dataset.view,route=location.hash.slice(1);
    if(id==='today')renderHome();else if(id==='adhkar'){const s=route.split('/')[1];if(s==='favorites')renderFavPage();else if(s)section(s);else libraryHome();}else if(id==='favorites')renderGlobalFav();else if(id==='dhikr')detail(route);
  }
- function resetProgress(slot=null,paint=true){
+ function resetProgress(slot=null,paint=true,onlyId=null){
    const today=date();let retained=0,changed=0;
    function scoped(values,fallback){const next={...values};for(const [id,row] of Object.entries(values)){
-     if((slot&&!id.startsWith(`${slot}:`))||!row||typeof row!=='object'||(isDay(row.doneOn)?row.doneOn:fallback)!==today)continue;
+     if((onlyId&&id!==onlyId)||(slot&&!id.startsWith(`${slot}:`))||!row||typeof row!=='object'||(isDay(row.doneOn)?row.doneOn:fallback)!==today)continue;
      // An early 0.7.0 row with an explicit date but no snapshot may mix older progress with today. Preserve it rather than guessing.
      if(isDay(row.doneOn)&&!has(row,'beforeDay')){retained++;continue;}
      if(row.beforeDay)next[id]=row.beforeDay;else delete next[id];changed++;
    }return next;}
-   const p=progressDoc(), values=scoped(p.values,p.date);if(changed)write(store.progress,{date:p.date,values});personal=scoped(personal,today);
+   if(!onlyId||opt('azSave')!==false){const p=progressDoc(),values=scoped(p.values,p.date);if(changed)write(store.progress,{date:p.date,values});}
+   if(!onlyId||opt('azSave')===false)personal=scoped(personal,today);
    if(changed)dispatchEvent(new CustomEvent('tadabbur:activity',{detail:{kind:'azReset'}}));if(paint)render();return {changed,retained};
  }
  function summary(){let done=0,all=0;for(const x of items)for(const k of L.categoryOf(x)){all++;if(completedToday(x,k))done++;}return {n:done,all};}
