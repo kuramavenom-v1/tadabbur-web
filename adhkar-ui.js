@@ -127,10 +127,10 @@
  }
  function actions(x,notice,part=null){const bar=e('div','az-tools azl-actions');bar.append(b('نسخ',()=>void say('copy',x,notice,part)),b('مشاركة',()=>void say('share',x,notice,part)));const audio=part?null:makeAudio(x,notice);if(audio)bar.append(audio);return bar;}
  function verseText(verses){const p=e('p','az-text azl-quran-text');for(const [i,v] of verses.entries()){if(i)p.append(' ');const last=v.text.lastIndexOf(' '),tail=e('span','azl-ayah-tail');if(last>=0)p.append(v.text.slice(0,last+1));tail.append(v.text.slice(last+1),e('span','azl-ayah-num',`﴿${n(v.aya)}﴾`));p.append(tail);}return p;}
- function readingText(x){
+ function readingText(x,afterSurah){
    const wrap=e('div','azl-text-block');
    if(x.kind==='practice')wrap.append(e('p','azl-instruction',x.instruction));
-   else if(x.parts)for(const p of x.parts){const g=e('div','azl-surah-text');g.append(e('strong',null,`سورة ${p.verses[0].name}`),verseText(p.verses));wrap.append(g);}
+   else if(x.parts)for(const p of x.parts){const g=e('div','azl-surah-text');g.append(e('strong',null,`سورة ${p.verses[0].name}`),verseText(p.verses));if(afterSurah)afterSurah(g,p);wrap.append(g);}
    else if(x.verses)wrap.append(verseText(x.verses));
    else if(x.steps){if(x.instruction)wrap.append(e('p','azl-instruction',x.instruction));const ol=e('ol','azl-steps-text');for(const part of x.steps){const li=e('li');li.append(e('p','az-text',marks(part.arabic)),e('span','azl-count-note',`${n(part.repeatCount)} مرة`));if(part.phraseSource&&/^https:\/\//.test(part.phraseSource)){const a=l('مصدر اللفظ',part.phraseSource,'azl-cite');a.target='_blank';a.rel='noopener noreferrer';li.append(a);}ol.append(li);}wrap.append(ol);}
    else wrap.append(e('p','az-text',marks(x.arabic)));
@@ -166,8 +166,9 @@
      history.textContent=history.hidden?'':`محفوظ من يوم سابق: ${t==null?(past.done?'تمت القراءة':`${n(past.n)} في العدّاد الشخصي`):`${n(past.n)} من ${n(t)}`}.`;
    };return wrap;
  }
- function routineTapCounter(x,k,update){
+ function routineTapCounter(x,k,update,part=null){
    const t=target(x,k),name=x.parts?'السور الثلاث':x.title,wrap=e('div','azl-tap-counter'),digits=e('span','azl-tap-number'),maximum=e('small','azl-tap-target'),label=e('strong'),hint=e('small');
+   const locationLabel=part?`، بطاقة سورة ${part.verses[0].name}`:'';
    // The old card saved an unnumbered reading as {n:0,done:true}. Show its
    // equivalent first tap without changing stored progress until a real tap.
    const count=v=>t==null&&v.done?Math.max(1,v.n):v.n, limit=t??99999;
@@ -177,30 +178,29 @@
    status.setAttribute('role','status');title.id=`azl-tap-reset-${++resetLabelId}`;dialog.setAttribute('aria-labelledby',title.id);
    let resetDay;
    const reset=b('تصفير العدّاد',()=>{resetDay=date();dialog.showModal();cancel.focus();},'azl-tap-reset');
-   reset.setAttribute('aria-label',`تصفير عدّاد ${name}`);
+   reset.setAttribute('aria-label',`تصفير عدّاد ${name}${locationLabel}`);
    const cancel=b('إلغاء',()=>dialog.close(),'az-button');
    const accept=b('صفّر عدّاد اليوم',()=>{
      dialog.close();const sameDay=resetDay===date(),r=sameDay?resetProgress(k,false,key(x,k)):null;update();tap.focus();
      status.textContent=!r?'اتغيّر اليوم، فلم يُصفَّر العدّاد.':r.retained?'لم يُصفَّر سجل قديم لا يمكن فصل تقدّم اليوم فيه عن الأيام السابقة.':r.changed?'اتصفّر عدّاد اليوم.':'';
    },'az-button az-primary');
-   controls.append(cancel,accept);dialog.append(title,e('p',null,`سيُصفَّر عدّاد اليوم فقط: ${name} (${titleOf(k)}). لا يمسّ المفضّلة أو الأيام السابقة.`),controls);
+   controls.append(cancel,accept);dialog.append(title,e('p',null,`سيُصفَّر عدّاد اليوم فقط: ${name} (${titleOf(k)}).${part?' تتصفّر القيمة نفسها في البطاقات الثلاث.':''} لا يمسّ المفضّلة أو الأيام السابقة.`),controls);
    digits.dir='ltr';maximum.dir='ltr';tap.append(digits,maximum);copy.append(label,hint,reset);wrap.append(tap,copy,status,dialog);
    wrap.update=()=>{const v=dailyRow(x,k),done=completedToday(x,k),num=count(v),visible=opt('azCount')!==false;
      tap.dataset.complete=String(done);tap.setAttribute('aria-disabled',String(num>=limit));
      tap.style.setProperty('--tap-pct',`${t==null||!visible?(done?100:0):num*100/t}%`);
      digits.textContent=visible?n(num):num>=limit?'✓':'+';maximum.hidden=!visible||t==null;maximum.textContent=t==null?'':`/ ${n(t)}`;
-     label.textContent=num>=limit?'مكتمل ✓':done?'تم تسجيل القراءة ✓':x.parts?'اضغط بعد قراءة السور الثلاث':'اضغط للعدّ';
-     hint.textContent=t==null?'عدّ شخصي، لا عدد ثابت في المصدر':x.parts?'كل ضغطة تسجّل جولة واحدة للسور الثلاث':done?'وصلت إلى العدد الوارد':'كل ضغطة تسجّل تكرارًا واحدًا';
+     label.textContent=num>=limit?'مكتمل ✓':done?'تم تسجيل القراءة ✓':x.parts?'عدّاد مشترك للسور الثلاث':'اضغط للعدّ';
+     hint.textContent=t==null?'عدّ شخصي، لا عدد ثابت في المصدر':x.parts?(done?'اكتملت الجولات في البطاقات الثلاث.':'اضغط مرة واحدة بعد قراءة السور الثلاث.'):done?'وصلت إلى العدد الوارد':'كل ضغطة تسجّل تكرارًا واحدًا';
      reset.disabled=!v.n&&!v.done;
      const counts=visible?`، ${n(num)}${t==null?' في العدّاد الشخصي':` من ${n(t)}`}`:'';
-     tap.setAttribute('aria-label',`${num>=limit?'مكتمل':x.parts?'سجّل جولة':t==null?'سجّل القراءة':'سجّل تكرارًا'}: ${name}${counts}`);
+     tap.setAttribute('aria-label',`${num>=limit?'مكتمل':x.parts?'سجّل جولة':t==null?'سجّل القراءة':'سجّل تكرارًا'}: ${name}${counts}${locationLabel}`);
    };return wrap;
  }
- function routineReaderCounter(x,k){
-   const counter=e('article','az-panel az-counter azl-reading-counter'),progress=routineProgress(x,k),taps=routineTapCounter(x,k,update);
-   counter.append(taps,progress);
-   function update(){taps.update();progress.update();}
-   refresh=update;update();return counter;
+ function addRoutineCounter(card,x,k,update,part=null){
+   const progress=routineProgress(x,k),tap=routineTapCounter(x,k,update,part);
+   card.append(progress,tap);
+   return ()=>{progress.update();tap.update();};
  }
  function routineCard(x,k,index,part,update){
    x=viewOf(x,k);
@@ -209,12 +209,11 @@
    const header=e('div','azl-routine-entry-head'),indexChip=e('span','azl-routine-index',n(index+1)),name=e('div'),fav=favButton(x);
    if(part){fav.onclick=()=>{toggleFavorite(x.id);update();};fav.update=()=>{const saved=favorite(x.id);fav.textContent=saved?'♥ السور الثلاث':'♡ السور الثلاث';fav.setAttribute('aria-pressed',String(saved));fav.setAttribute('aria-label',saved?'إزالة السور الثلاث من المفضّلة':'حفظ السور الثلاث في المفضّلة');};}
    indexChip.setAttribute('aria-label',`الذكر ${n(index+1)}`);name.append(e('span','az-card-meta',isQuran?'الرسم العثماني':type(x)),e('h2',null,title));header.append(indexChip,name,fav);
-   const text=part?verseText(part.verses):readingText(x), progress=routineProgress(x,k),foot=e('div','azl-routine-controls'),notice=e('p','az-status az-action-status');notice.setAttribute('role','status');
-   article.append(header,text,e('p','azl-count-note',t==null?'التكرار: لا عدد ثابت في المصدر':`المطلوب: ${n(t)} ${t>=3&&t<=10?'مرات':'مرة'}${part?' لهذه السورة':''}`),progress);
-   const repeat=part?null:routineTapCounter(x,k,update);
-   if(repeat)article.append(repeat);
+   const text=part?verseText(part.verses):readingText(x),foot=e('div','azl-routine-controls'),notice=e('p','az-status az-action-status');notice.setAttribute('role','status');
+   article.append(header,text,e('p','azl-count-note',t==null?'التكرار: لا عدد ثابت في المصدر':`المطلوب: ${n(t)} ${t>=3&&t<=10?'مرات':'مرة'}${part?' لهذه السورة':''}`));
+   const updateCounter=addRoutineCounter(article,x,k,update,part);
    foot.append(actions(x,notice,part));const detail=routineDetails(x,k);if(!part)detail.append(l('فتح القارئ',detailUrl(x,k,k)));article.append(foot,notice,detail);
-   article.update=()=>{progress.update();repeat?.update();fav.update?.();};return article;
+   article.update=()=>{updateCounter();fav.update?.();};return article;
  }
  function routineSection(k){
    const sec=L.getSection(k),rows=routineEntries(k),night=k==='night';
@@ -235,9 +234,9 @@
    const update=()=>{for(const run of updates)run();stats.update(rows.filter(({x})=>completedToday(x,k)).length);};
    for(let i=0;i<rows.length;i++){
      const {x,part}=rows[i];if(!part){const article=routineCard(x,k,i,null,update);updates.push(article.update);grid.append(article);continue;}
-     const group=e('section','azl-linked-group'),legend=e('header','azl-linked-legend');legend.append(e('h2',null,'الإخلاص والفلق والناس'),e('p',null,'ثلاث سور، بعدّاد واحد: أتمّ قراءة السور الثلاث ثم سجّل جولة.'));
+     const group=e('section','azl-linked-group'),legend=e('header','azl-linked-legend');legend.append(e('h2',null,'الإخلاص والفلق والناس'),e('p',null,'يظهر العدّاد المشترك على كل بطاقة. بعد قراءة السور الثلاث سجّل جولة واحدة من أي بطاقة.'));
      group.append(legend);for(;i<rows.length&&rows[i].x===x;i++){const article=routineCard(x,k,i,rows[i].part,update);updates.push(article.update);group.append(article);}i--;
-     const repeat=routineTapCounter(x,k,update);updates.push(repeat.update);group.append(repeat);grid.append(group);
+     grid.append(group);
    }
    root.replaceChildren(hero,board,grid);refresh=update;update();
  }
@@ -266,11 +265,15 @@
    const view=viewOf(x,k);
    const context=e('div','azl-context');if(L.categoryOf(x).length>1&&!L.validSlot(x,back)){context.append(e('span',null,'سجلّ التقدّم:'));for(const c of L.categoryOf(x)){const anchor=l(occurrence(x,c),detailUrl(x,c,back,legacy));if(k===c)anchor.setAttribute('aria-current','page');context.append(anchor);}}
    const panel=e('article',`az-panel azl-reading${x.verses||x.parts?' azl-quran-card':''}`), notice=e('p','az-status az-action-status');notice.setAttribute('role','status');
-   panel.append(e('div','az-card-meta',[...new Set([type(x),occurrence(x,k),x.occasion].filter(Boolean)),index>=0?`${n(index+1)} من ${n(list.length)}`:null].filter(Boolean).join(' · ')),e('h1',null,view.title),readingText(view),routineSlots.has(k)?routineDetails(view,k):source(view),actions(view,notice),notice);
+   const routine=routineSlots.has(k), updates=[];
+   const updateRoutine=()=>{for(const run of updates)run();};
+   const afterSurah=routine?((card,part)=>{updates.push(addRoutineCounter(card,view,k,updateRoutine,part));}):undefined;
+   panel.append(e('div','az-card-meta',[...new Set([type(x),occurrence(x,k),x.occasion].filter(Boolean)),index>=0?`${n(index+1)} من ${n(list.length)}`:null].filter(Boolean).join(' · ')),e('h1',null,view.title),readingText(view,afterSurah));
+   if(routine&&!view.parts)updates.push(addRoutineCounter(panel,view,k,updateRoutine));
+   panel.append(routine?routineDetails(view,k):source(view),actions(view,notice),notice);
    let counter;
-   if(routineSlots.has(k))counter=routineReaderCounter(view,k);
+   if(routine){refresh=updateRoutine;updateRoutine();}
    else {
-     const dial=e('div','az-dial'),middle=e('div','az-dial-inner'),out=e('output'),status=e('p','az-status');
      counter=e('article','az-panel az-counter azl-reading-counter');
      const t=target(x,k);out.dir='rtl';out.setAttribute('aria-label','عدد مرات التكرار');status.setAttribute('role','status');middle.append(out,e('small',null,t==null?'عدّاد شخصي':'المنجَز من المطلوب'));dial.append(middle);
      const repeat=b('اضغط للتكرار',()=>{const v=shownRow(x,k);if(v.n<(t??99999)){setState(x,k,v.n+1,v.done);feedback();update();}},'az-primary az-repeat');
@@ -292,7 +295,7 @@
    }
    const steps=e('div','az-step azl-step');steps.setAttribute('role','navigation');steps.setAttribute('aria-label','التنقل بين الأذكار');
    if(index>0)steps.append(l('الذكر السابق',detailUrl(list[index-1],slot(list[index-1],back||k),back,legacy)));if(index>=0&&index<list.length-1)steps.append(l('الذكر التالي',detailUrl(list[index+1],slot(list[index+1],back||k),back,legacy),'az-button az-primary'));
-   node.append(toolbar);if(context.childElementCount)node.append(context);node.append(panel,counter,steps);
+   node.append(toolbar);if(context.childElementCount)node.append(context);node.append(panel);if(counter)node.append(counter);node.append(steps);
  }
  function feedback(){
    if(opt('azVibrate')&&typeof navigator.vibrate==='function')navigator.vibrate(18);
