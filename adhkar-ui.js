@@ -313,7 +313,8 @@
    }return next;}
    if(!onlyId||opt('azSave')!==false){const p=progressDoc(),values=scoped(p.values,p.date);if(changed)write(store.progress,{date:p.date,values});}
    if(!onlyId||opt('azSave')===false)personal=scoped(personal,today);
-   if(changed)dispatchEvent(new CustomEvent('tadabbur:activity',{detail:{kind:'azReset'}}));if(paint)render();return {changed,retained};
+   // Session-only card resets must not overwrite the saved Harvest tally.
+   if(changed&&(!onlyId||opt('azSave')!==false))dispatchEvent(new CustomEvent('tadabbur:activity',{detail:{kind:'azReset'}}));if(paint)render();return {changed,retained};
  }
  function summary(){let done=0,all=0;for(const x of items)for(const k of L.categoryOf(x)){all++;if(completedToday(x,k))done++;}return {n:done,all};}
  function cleanProgress(x){
